@@ -1,0 +1,27 @@
+[package]
+name = "ntfysend"
+version = "0.1.0"
+edition = "2024"
+description = "A 'ntfy send' clone in Rust. My workaround for the official client's fallback to the public server."
+authors = ["Helmut K. C. Tessarek <tessarek@evermeet.cx>"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/tessus/ntfysend"
+keywords = ["ntfy", "cli", "notifications"]
+categories = ["command-line-utilities"]
+include = ["src/**/*", "tests/**/*", "Cargo.*", "LICENSE", "README.md", "CHANGELOG.md"]
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+serde = { version = "1", features = ["derive"] }
+toml = "1.2.3"
+base64 = "0.23.1"
+
+[profile.release]
+debug = false
+panic = "unwind"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

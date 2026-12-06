@@ -1,0 +1,10 @@
+/target
+
+/TODO
+
+# macOS crap
+.DS_Store
+
+# Misc
+*~
+*.swp
