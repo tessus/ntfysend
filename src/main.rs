@@ -74,7 +74,7 @@ struct Cli {
     #[arg(short = 'i', long, env = "NTFY_ICON")]
     icon: Option<String>,
 
-    /// actions simple definition
+    /// actions JSON array or simple definition
     #[arg(short = 'A', long, env = "NTFY_ACTIONS")]
     actions: Option<String>,
 
