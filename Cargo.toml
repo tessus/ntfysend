@@ -1,6 +1,6 @@
 [package]
 name = "ntfysend"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 description = "A 'ntfy send' clone in Rust. My workaround for the official client's fallback to the public server."
 authors = ["Helmut K. C. Tessarek <tessarek@evermeet.cx>"]
