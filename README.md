@@ -12,16 +12,29 @@ For a while I used a bash function with curl to send messages, but in certain si
 To be clear, I am not trying to reinvent the wheel here. It is my workaround for this one little security related flaw of the official client. It's almost feature complete. I haven't added the `wait-pid` and `wait-cmd` options (yet), because they seem rather unnecessary to me, as it is quicker to use default shell or OS equivalents.
 But contrary to the official client, you can also use this one to delete and clear messages from the server.
 
-## Build
+## Installation
+
+### crates.io
 
 ```sh
-cargo build --release   # binary: target/release/ntfysend
-cargo test
+cargo install ntfysend
+```
+
+### Binary releases
+
+See the available binaries on the [releases](https://github.com/tessus/ntfysend/releases/) page.
+
+### Build from source
+
+```sh
+git clone https://github.com/tessus/ntfysend.git
+cd ntfysend/
+cargo install --path .
 ```
 
 ## Usage
 
-```
+```text
 ntfysend [OPTIONS..] TOPIC [MESSAGE]
 NTFY_TOPIC=.. ntfysend [OPTIONS..] [MESSAGE]
 ntfysend -S SEQUENCE_ID [-u USER | -k TOKEN] (--delete | --clear) TOPIC
