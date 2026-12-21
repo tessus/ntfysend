@@ -104,8 +104,9 @@ Without `--config`, the first file found is used (no merging):
 
 1. `$XDG_CONFIG_HOME/ntfysend.toml` (default `~/.config/`)
 2. `$XDG_CONFIG_HOME/.ntfysend.toml`
-3. `~/.config/ntfy/client.yml`
-4. `/etc/ntfy/client.yml`
+3. `/etc/ntfysend.toml`
+4. `~/.config/ntfy/client.yml`
+5. `/etc/ntfy/client.yml`
 
 With `--config`, only that file is read, and any problem with it is an error. Files ending in `.yml` or `.yaml` are read as ntfy's `client.yml` format (only `default-host`, `default-token`, `default-user` and `default-password` are used). Everything else is read as TOML:
 

@@ -392,6 +392,7 @@ fn load_config(explicit: Option<&Path>) -> Result<Config, Box<dyn Error>> {
     let candidates = [
         format!("{xdg}/ntfysend.toml"),
         format!("{xdg}/.ntfysend.toml"),
+        "/etc/ntfysend.toml".to_string(),
         format!("{home}/.config/ntfy/client.yml"),
         "/etc/ntfy/client.yml".to_string(),
     ];
