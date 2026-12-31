@@ -30,21 +30,32 @@ jobs:
           - { OS: macos-15, TARGET: "aarch64-apple-darwin" }
 
     steps:
-      - name: Checkout the repository
-        uses: actions/checkout@v7
-
-      - name: Set the release version
+      - name: Resolve release tag
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="${{ inputs.version }}"
             TAG="v${VERSION}"
           else
-            TAG="${GITHUB_REF#refs/tags/}"
+            UPSTREAM_REF="${{ github.event.workflow_run.head_branch }}"
+            if [[ "$UPSTREAM_REF" == refs/tags/* ]]; then
+              TAG="${UPSTREAM_REF#refs/tags/}"
+            elif [[ "$UPSTREAM_REF" == v* ]]; then
+              TAG="$UPSTREAM_REF"
+            else
+              echo "::error::Cannot determine tag from upstream ref: $UPSTREAM_REF"
+              exit 1
+            fi
             VERSION="${TAG#v}"
           fi
           echo "RELEASE_VERSION=${VERSION}" >> $GITHUB_ENV
           echo "RELEASE_TAG=${TAG}" >> $GITHUB_ENV
+          echo "Resolved tag: ${TAG} (version ${VERSION})"
+
+      - name: Checkout the repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
