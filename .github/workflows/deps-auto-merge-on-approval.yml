@@ -4,6 +4,7 @@ on:
     types: [submitted]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
