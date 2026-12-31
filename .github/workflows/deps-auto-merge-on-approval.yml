@@ -1,0 +1,25 @@
+name: Merge Dependabot PR on Approval
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge-on-approval:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR author and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          AUTHOR=$(gh pr view "$PR_URL" --json author --jq .author.login)
+          if [ "$AUTHOR" != "dependabot[bot]" ]; then
+            echo "Not a Dependabot PR, skipping."
+            exit 0
+          fi
+          gh pr merge "$PR_URL" --squash --body ""
