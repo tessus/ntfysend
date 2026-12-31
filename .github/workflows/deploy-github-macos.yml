@@ -1,0 +1,83 @@
+name: Continuous Deployment - GitHub - macOS
+
+on:
+  workflow_run:
+    workflows: ["Continuous Deployment - GitHub"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (e.g. 1.1.0)"
+        required: true
+        type: string
+
+jobs:
+  macos:
+    name: Build ${{ matrix.config.TARGET }}
+    # Only run automatically if the triggering workflow succeeded.
+    # Manual dispatch always runs.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ${{ matrix.config.OS }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - { OS: macos-15, TARGET: "x86_64-apple-darwin" }
+          - { OS: macos-15, TARGET: "aarch64-apple-darwin" }
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v7
+
+      - name: Set the release version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            TAG="v${VERSION}"
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION="${TAG#v}"
+          fi
+          echo "RELEASE_VERSION=${VERSION}" >> $GITHUB_ENV
+          echo "RELEASE_TAG=${TAG}" >> $GITHUB_ENV
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          target: ${{ matrix.config.TARGET }}
+
+      - name: Install cross
+        uses: taiki-e/install-action@cross
+
+      - name: Build
+        run: cross build --release --locked --target ${{ matrix.config.TARGET }}
+
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          mkdir release/
+          cp {LICENSE,README.md,CHANGELOG.md} release/
+          cp target/${{ matrix.config.TARGET }}/release/ntfysend release/
+          mv release/ ntfysend-${{ env.RELEASE_VERSION }}/
+
+      - name: Create release artifacts
+        shell: bash
+        run: |
+          tar -czvf ntfysend-${{ env.RELEASE_VERSION }}-${{ matrix.config.TARGET }}.tar.gz \
+            ntfysend-${{ env.RELEASE_VERSION }}/
+          shasum -a 512 ntfysend-${{ env.RELEASE_VERSION }}-${{ matrix.config.TARGET }}.tar.gz \
+            > ntfysend-${{ env.RELEASE_VERSION }}-${{ matrix.config.TARGET }}.tar.gz.sha512
+
+      - name: Upload to existing release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: ntfysend-${{ env.RELEASE_VERSION }}-${{ matrix.config.TARGET }}.*
+          file_glob: true
+          overwrite: true
+          tag: ${{ env.RELEASE_TAG }}
