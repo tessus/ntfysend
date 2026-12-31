@@ -17,8 +17,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          AUTHOR=$(gh pr view "$PR_URL" --json author --jq .author.login)
-          if [ "$AUTHOR" != "dependabot[bot]" ]; then
+          AUTHOR_LOGIN=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }} --jq .user.login)
+          if [ "$AUTHOR_LOGIN" != "dependabot[bot]" ]; then
             echo "Not a Dependabot PR, skipping."
             exit 0
           fi
